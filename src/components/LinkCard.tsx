@@ -1,4 +1,4 @@
-import type { LinkItem } from "@/data/profile";
+import { isCounted, type LinkItem } from "@/data/profile";
 import LinkIcon from "@/components/LinkIcon";
 
 interface LinkCardProps {
@@ -8,32 +8,51 @@ interface LinkCardProps {
   onClick: (id: string) => void;
 }
 
+const cardBase =
+  "flex w-full items-center gap-4 rounded-3xl border border-white/70 bg-white/45 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8),0_8px_28px_-10px_rgba(122,72,40,0.18)] backdrop-blur-xl";
+
 export default function LinkCard({ link, count, onClick }: LinkCardProps) {
-  return (
-    <a
-      href={link.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => onClick(link.id)}
-      className="group flex w-full items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md active:translate-y-0 dark:border-neutral-800 dark:bg-neutral-900 dark:hover:border-emerald-500"
-    >
+  const content = (
+    <>
       <LinkIcon type={link.type} />
 
       <span className="min-w-0 flex-1 text-left">
         <span className="block truncate font-semibold">{link.title}</span>
         {link.description && (
-          <span className="block truncate text-sm text-neutral-500 dark:text-neutral-400">
+          <span className="block truncate mt-0.5 text-sm text-muted">
             {link.description}
           </span>
         )}
       </span>
+    </>
+  );
 
-      <span
-        className="shrink-0 rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium tabular-nums text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-        aria-label={count === null ? "클릭 수 불러오는 중" : `클릭 ${count}회`}
-      >
-        {count === null ? "…" : `클릭 ${count.toLocaleString("ko-KR")}`}
-      </span>
+  // url이 없으면 링크가 아닌 텍스트 카드 (클릭 수 표시 없음)
+  if (!link.url) {
+    return <div className={cardBase}>{content}</div>;
+  }
+
+  const counted = isCounted(link);
+  // 웹 주소만 새 탭으로 열고, tel: 같은 링크는 같은 창에서 바로 실행
+  const isWeb = /^https?:\/\//.test(link.url);
+
+  return (
+    <a
+      href={link.url}
+      {...(isWeb && { target: "_blank", rel: "noopener noreferrer" })}
+      onClick={counted ? () => onClick(link.id) : undefined}
+      className={`group ${cardBase} transition duration-300 ease-out hover:-translate-y-0.5 hover:bg-white/65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none`}
+    >
+      {content}
+
+      {counted && (
+        <span
+          className="shrink-0 text-xs tabular-nums text-muted"
+          aria-label={count === null ? "클릭 수 불러오는 중" : `클릭 ${count}회`}
+        >
+          {count === null ? "…" : `클릭 ${count.toLocaleString("ko-KR")}`}
+        </span>
+      )}
     </a>
   );
 }

@@ -1,12 +1,20 @@
-export type LinkType = "github" | "linkedin" | "blog";
+export type LinkType = "github" | "linkedin" | "blog" | "instagram" | "phone";
 
 export interface LinkItem {
   /** 클릭 수 집계에 쓰이는 고유 ID (바꾸면 기존 클릭 수와 연결이 끊어짐) */
   id: string;
   title: string;
   description?: string;
-  url: string;
+  /** 비워 두면 링크 없이 텍스트만 보여 주는 카드가 됨 (클릭 수 집계 안 함) */
+  url?: string;
   type: LinkType;
+  /** true면 링크로는 동작하지만 클릭 수는 세지 않음 */
+  noCount?: boolean;
+}
+
+/** 클릭 수를 세는 카드인지 (url이 있고 noCount가 아닌 카드) */
+export function isCounted(link: LinkItem): boolean {
+  return Boolean(link.url) && !link.noCount;
 }
 
 export interface Profile {
@@ -18,33 +26,35 @@ export interface Profile {
 
 // TODO: 아래는 보여주기용 더미 값입니다. 실제 내용으로 바꿔 주세요.
 export const profile: Profile = {
-  name: "홍길동",
-  bio: "한 줄 소개가 들어갈 자리입니다",
-  image: "/profile-placeholder.svg",
+  name: "유희수",
+  bio: "한국여자프로골프협회 프로 T-0223",
+  image: "/profile.jpg",
 };
 
 export const links: LinkItem[] = [
   {
-    id: "github",
-    title: "GitHub",
-    description: "github.com/username",
-    url: "https://github.com/",
-    type: "github",
-  },
-  {
-    id: "linkedin",
-    title: "LinkedIn",
-    description: "linkedin.com/in/username",
-    url: "https://www.linkedin.com/",
-    type: "linkedin",
-  },
-  {
     id: "blog",
-    title: "Blog",
-    description: "blog.example.com",
-    url: "https://example.com/",
+    title: "블로그",
+    description: "blog.naver.com/eunice_golf_academy",
+    url: "https://blog.naver.com/eunice_golf_academy",
     type: "blog",
+  },
+  {
+    id: "instagram",
+    title: "인스타그램",
+    description: "@eunice_golf_professional",
+    url: "https://www.instagram.com/eunice_golf_professional",
+    type: "instagram",
+  },
+  {
+    id: "phone",
+    title: "전화번호",
+    description: "010-7990-8557",
+    url: "tel:010-7990-8557",
+    type: "phone",
+    noCount: true,
   },
 ];
 
-export const linkIds = new Set(links.map((link) => link.id));
+/** 클릭 수를 집계하는 링크의 ID 목록 */
+export const linkIds = new Set(links.filter(isCounted).map((link) => link.id));
