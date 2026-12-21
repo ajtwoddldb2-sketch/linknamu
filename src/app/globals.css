@@ -1,26 +1,43 @@
 @import "tailwindcss";
 
+/* 따뜻한 크림 → 살구 톤 팔레트 */
 :root {
-  --background: #f4f4f5;
-  --foreground: #171717;
+  --cream: #fdf8f1;
+  --apricot: #f9e1cf;
+  --foreground: #3a2e28;
+  --muted: #86746a;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-muted: var(--muted);
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--cream);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+/*
+  배경: 크림 → 연한 살구 그라데이션 위에 은은한 빛 번짐 두 개.
+  iOS Safari는 background-attachment: fixed를 무시하므로 고정 레이어(::before)로 깝니다.
+  빛 번짐은 유리 카드(backdrop-blur) 뒤로 비쳐 보이게 하는 역할도 합니다.
+*/
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(60% 45% at 12% 8%, rgb(255 236 214 / 0.9), transparent 70%),
+    radial-gradient(55% 40% at 92% 62%, rgb(251 200 170 / 0.45), transparent 70%),
+    radial-gradient(70% 45% at 20% 100%, rgb(250 214 190 / 0.55), transparent 70%),
+    linear-gradient(170deg, var(--cream) 0%, #fcefe3 45%, var(--apricot) 100%);
 }
